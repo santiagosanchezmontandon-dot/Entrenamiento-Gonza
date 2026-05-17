@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gonza · Entrenamiento</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#f0f0f0;min-height:100vh}
+.header{padding:20px 16px 12px;border-bottom:1px solid #1e1e1e}
+.badge{font-size:11px;font-weight:600;color:#7C6AE8;background:#1a1730;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase}
+.header h1{font-size:22px;font-weight:700;color:#fff}
+.header p{font-size:13px;color:#888;margin-top:2px}
+.progress-wrap{margin:12px 0 0}
+.progress-bar{height:3px;background:#1e1e1e;border-radius:2px}
+.progress-fill{height:3px;background:#7C6AE8;border-radius:2px;transition:width .4s ease}
+.progress-label{font-size:11px;color:#555;margin-top:5px;text-align:right}
+.week-tabs{display:flex;overflow-x:auto;gap:6px;padding:10px 16px;border-bottom:1px solid #1e1e1e;scrollbar-width:none}
+.week-tabs::-webkit-scrollbar{display:none}
+.week-tab{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid #2a2a2a;background:transparent;color:#888;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.week-tab.active{background:#7C6AE8;color:#fff;border-color:#7C6AE8}
+.week-tab.has-done{border-color:#1a1730;color:#7C6AE8}
+.ficha-tabs{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid #1e1e1e}
+.ficha-tab{flex:1;padding:8px;border-radius:10px;font-size:13px;font-weight:500;border:1px solid #2a2a2a;background:transparent;color:#888;cursor:pointer;text-align:center;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.ficha-tab.active{background:#1a1730;color:#7C6AE8;border-color:#7C6AE8}
+.section-label{font-size:10px;font-weight:700;color:#444;letter-spacing:.08em;text-transform:uppercase;padding:12px 16px 5px}
+.exercise-item{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-bottom:1px solid #111;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.check-circle{width:26px;height:26px;border-radius:50%;border:1.5px solid #2a2a2a;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.check-circle.done{background:#7C6AE8;border-color:#7C6AE8}
+.checkmark{display:none;width:12px;height:12px}
+.check-circle.done .checkmark{display:block}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-size:14px;color:#e0e0e0;transition:color .2s;line-height:1.3}
+.ex-name.done{color:#444;text-decoration:line-through}
+.ex-time{font-size:12px;color:#555;margin-top:2px}
+.ex-note{font-size:12px;color:#7C6AE8;margin-top:3px;line-height:1.4;font-style:italic}
+.audio-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #111}
+.audio-link{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}
+.audio-icon{width:34px;height:34px;border-radius:50%;background:#7C6AE8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.audio-label{font-size:14px;color:#e0e0e0;font-weight:500}
+.audio-sub{font-size:11px;color:#555;margin-top:1px}
+/* Circuit */
+.circuit-block{margin:8px 16px;background:#111;border-radius:12px;border:1px solid #2a2a2a;overflow:hidden}
+.circuit-header{padding:12px 14px;border-bottom:1px solid #1e1e1e;display:flex;align-items:center;justify-content:space-between}
+.circuit-title{font-size:12px;font-weight:700;color:#7C6AE8;letter-spacing:.06em;text-transform:uppercase}
+.circuit-meta{font-size:11px;color:#555}
+.circuit-exercises{padding:4px 0}
+.circuit-ex{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid #1a1a1a}
+.circuit-ex:last-child{border-bottom:none}
+.circuit-num{width:22px;height:22px;border-radius:50%;background:#1a1730;border:1px solid #7C6AE8;color:#7C6AE8;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.circuit-ex-info{flex:1}
+.circuit-ex-name{font-size:13px;color:#e0e0e0}
+.circuit-ex-note{font-size:11px;color:#555;margin-top:2px;font-style:italic;line-height:1.3}
+.timer-wrap{padding:12px 14px;border-top:1px solid #1e1e1e}
+.timer-display{font-size:36px;font-weight:700;color:#fff;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.timer-round{font-size:12px;color:#555;text-align:center;margin-bottom:10px}
+.timer-ex-current{font-size:14px;color:#7C6AE8;text-align:center;margin-bottom:12px;font-weight:500;min-height:20px}
+.timer-btns{display:flex;gap:8px}
+.timer-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:600;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.timer-start{background:#7C6AE8;color:#fff}
+.timer-reset{background:#1e1e1e;color:#888}
+.timer-btn:active{opacity:.8}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="badge">DeRose Method</div>
+  <h1>Gonza · Entrenamiento</h1>
+  <p>Semanas 54–57</p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+    <div class="progress-label" id="plabel">0 / 0 completados</div>
+  </div>
+</div>
+<div class="week-tabs" id="week-tabs">
+  <div class="week-tab active" onclick="selWeek('54')">Semana 54</div>
+  <div class="week-tab" onclick="selWeek('55')">Semana 55</div>
+  <div class="week-tab" onclick="selWeek('56')">Semana 56</div>
+  <div class="week-tab" onclick="selWeek('57')">Semana 57</div>
+</div>
+<div class="ficha-tabs">
+  <div class="ficha-tab active" onclick="selFicha(1)" id="ftab1">Ficha 1</div>
+  <div class="ficha-tab" onclick="selFicha(2)" id="ftab2">Ficha 2</div>
+</div>
+<div id="content"></div>
+
+<script>
+const WEEKS = {"54": {"ficha1": [{"name": "Parighásana", "time": "1' c/ lado", "note": "Lateroflexión de rodillas, con una rodilla flexionada y la otra extendida"}, {"name": "Chakrásana", "time": "1'30'' máxima permanencia", "note": "Retroflexión de pie"}, {"name": "Pádáhastásana", "time": "2'", "note": "Anteflexión de pie"}, {"name": "Torsión a elección", "time": "1' c/lado", "note": null}, {"name": "Natarajásana", "time": "1' cada lado", "note": "Equilibrio de pie tomando del empeine y llevando la pierna hacia atrás para hacer una retroflexión"}, {"name": "Vakratrikônásana", "time": "1' de cada lado", "note": "Pies separados, rotamos uno 90° y flexiono esa rodilla. Apoyo mano contraria al pie de adelante en el suelo junto a ese pie y el otro brazo se proyecta hacia arriba"}, {"name": "Sarpásana", "time": "1'", "note": "Retroflexión acostado boca abajo elevando todo el cuerpo para que quede únicamente apoyado el abdomen. Manos se proyectan hacia adelante y hacia arriba"}, {"name": "Parshwa kakásana", "time": "3 veces de cada lado", "note": null}, {"name": "Merudandásana", "time": "1'", "note": "Fuerza abdominal acostado boca arriba elevando con el tronco a 45°, lumbares en el aire"}, {"name": "Soplo rápido", "time": "3'", "note": null}, {"name": "Máhá con pared de espaldas", "time": "3 x 1'", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}], "ficha2": [{"name": "Trikônásana", "time": "1'30'' de c/lado", "note": "Lateroflexión parado con piernas separadas 1 metro, pies paralelos entre sí"}, {"name": "Máhá trikônásana", "time": "2'", "note": "Anteflexión de pie con pies separados 1 metro, paralelos entre sí"}, {"name": "Prishtakônásana", "time": "1'", "note": "Retroflexión de pie con piernas separadas un metro, manos a la región posterior de los muslos"}, {"name": "Kakásana con ojos cerrados", "time": "1'30''", "note": null}, {"name": "Pakshásana", "time": "1' cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "Pasada de la coreo normal", "time": "1 vez para cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "Pasada coreo énfasis en respiración", "time": "1 vez para cada lado", "note": null}, {"name": "Soplo rápido", "time": "2'", "note": null}, {"name": "Pasada de la coreo nyása en tierra", "time": "1 vez para cada lado", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}]}, "55": {"ficha1": [{"name": "Parshwa jánú sirshásana", "time": "1' c/ lado", "note": "Lateroflexión sentado, una pierna flexionada y una extendida"}, {"name": "Upavishtakônásana", "time": "2'", "note": "Apertura pélvica sentado"}, {"name": "Retroflexión sentado, pierna adelante flexionada y atrás talón a glúteos", "time": "1'30'' de cada lado", "note": null}, {"name": "Parshwa kakásana", "time": "5 veces de cada lado con máxima permanencia", "note": "Kakásana con torsión"}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "CIRCUITO — 3 rondas × 20''", "time": "", "note": null, "circuit": true, "seconds": 20, "exercises": [{"name": "Padaprasaranásana + retro", "note": "Piernas separadas un metro, una apuntando al lateral con rodilla flexionada, pierna de atrás extendida y talón en el aire. Manos juntas proyectadas hacia arriba en retroflexión"}, {"name": "Bahúpadásana", "note": "Tablita lateral"}, {"name": "Chatuspadásana con codos flexionados", "note": null}, {"name": "Natarajásana", "note": "Fuerza de abdomen, arrodillado inclino el tronco y las piernas hacia atrás 45° manteniendo caderas en posición neutra"}]}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "Êkapáda kakásana", "time": "1' de cada lado máx. permanencia", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}], "ficha2": [{"name": "Parighásana", "time": "1' c/ lado", "note": "Lateroflexión de rodillas, con una rodilla flexionada y la otra extendida"}, {"name": "Chakrásana", "time": "1'30'' máxima permanencia", "note": "Retroflexión de pie"}, {"name": "Pádáhastásana", "time": "2'", "note": "Anteflexión de pie"}, {"name": "Torsión a elección", "time": "1' c/lado", "note": null}, {"name": "Janúrdhuásana", "time": "1' cada lado", "note": "Equilibrio de pie con una rodilla elevada hacia el frente sin agarrarla"}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "1er drill complejo de la coreo", "time": "3 veces para cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "2do drill complejo de la coreo", "time": "3 veces para cada lado", "note": null}, {"name": "Soplo rápido", "time": "2'", "note": null}, {"name": "Coreo entera nyása en agua", "time": "1 vez para cada lado", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}]}, "56": {"ficha1": [{"name": "Trikônásana", "time": "1'30'' de c/lado", "note": "Lateroflexión parado con piernas separadas 1 metro, pies paralelos entre sí"}, {"name": "Máhá trikônásana", "time": "2'", "note": "Anteflexión de pie con pies separados 1 metro, paralelos entre sí"}, {"name": "Prishtakônásana", "time": "1'", "note": "Retroflexión de pie con piernas separadas un metro, manos a la región posterior de los muslos"}, {"name": "Kakásana con ojos cerrados", "time": "1'30''", "note": null}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "Utkásana elevado", "time": "2'", "note": "Parado con pies juntos, me agacho manteniendo los talones apoyados y el tronco lo más erguido posible hasta que las caderas estén a la altura de las rodillas"}, {"name": "Vajrôlyásana", "time": "1'", "note": null}, {"name": "Êkapáda kakásana bajito", "time": "3 veces de cada lado", "note": null}, {"name": "Merudandásana", "time": "1'", "note": "Fuerza abdominal acostado boca arriba elevando con el tronco a 45°, lumbares en el aire"}, {"name": "Soplo rápido", "time": "3'", "note": null}, {"name": "Máhá con pared de espaldas", "time": "3 x 1'", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}], "ficha2": [{"name": "Parshwa jánú sirshásana", "time": "1' c/ lado", "note": "Lateroflexión sentado, una pierna flexionada y una extendida"}, {"name": "Upavishtakônásana", "time": "2'", "note": "Apertura pélvica sentado"}, {"name": "Retroflexión sentado, pierna adelante flexionada y atrás talón a glúteos", "time": "1'30'' de cada lado", "note": null}, {"name": "Parshwa kakásana", "time": "5 veces de cada lado con máxima permanencia", "note": "Kakásana con torsión"}, {"name": "Pakshásana", "time": "1' cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "Pasada de la coreo normal", "time": "1 vez para cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "Pasada coreo énfasis en respiración", "time": "1 vez para cada lado", "note": null}, {"name": "Soplo rápido", "time": "2'", "note": null}, {"name": "Pasada de la coreo nyása en aire", "time": "1 vez para cada lado", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}]}, "57": {"ficha1": [{"name": "Parighásana", "time": "1' c/ lado", "note": "Lateroflexión de rodillas, con una rodilla flexionada y la otra extendida"}, {"name": "Chakrásana", "time": "1'30'' máxima permanencia", "note": "Retroflexión de pie"}, {"name": "Pádáhastásana", "time": "2'", "note": "Anteflexión de pie"}, {"name": "Torsión a elección", "time": "1' c/lado", "note": null}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "CIRCUITO — 3 rondas × 30''", "time": "", "note": null, "circuit": true, "seconds": 30, "exercises": [{"name": "Shirangushtásana", "note": "Pies separados, rotamos uno 90° y flexiono esa rodilla. Acercamos la frente al dedo gordo del pie flexionando el tronco sin apoyarme en el muslo"}, {"name": "Viparíta bahúpadásana", "note": "Tablita lateral, el pie que se apoya es el de arriba"}, {"name": "Chatuspadásana con manos separadas", "note": "Mitad del tiempo flexiono un codo y mitad del tiempo el otro"}, {"name": "Natarajásana", "note": "Fuerza de abdomen, arrodillado inclino el tronco y las piernas hacia atrás 45° manteniendo caderas en posición neutra"}]}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "Mayúrásana", "time": "1' de cada lado máx. permanencia", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}], "ficha2": [{"name": "Trikônásana", "time": "1'30'' de c/lado", "note": "Lateroflexión parado con piernas separadas 1 metro, pies paralelos entre sí"}, {"name": "Máhá trikônásana", "time": "2'", "note": "Anteflexión de pie con pies separados 1 metro, paralelos entre sí"}, {"name": "Prishtakônásana", "time": "1'", "note": "Retroflexión de pie con piernas separadas un metro, manos a la región posterior de los muslos"}, {"name": "Kakásana con ojos cerrados", "time": "1'30''", "note": null}, {"name": "Janúrdhuásana", "time": "1' cada lado", "note": "Equilibrio de pie con una rodilla elevada hacia el frente sin agarrarla"}, {"name": "Soplo rápido", "time": "1'", "note": null}, {"name": "1er drill complejo de la coreo", "time": "3 veces para cada lado", "note": null}, {"name": "Soplo rápido", "time": "1'30''", "note": null}, {"name": "2do drill complejo de la coreo", "time": "3 veces para cada lado", "note": null}, {"name": "Soplo rápido", "time": "2'", "note": null}, {"name": "Coreo entera nyása en fuego", "time": "1 vez para cada lado", "note": null}, {"name": "Descontracción", "time": "", "note": null, "audio": true}]}};
+
+let state={}, curWeek="54", curFicha=1;
+let timerInterval=null, timerRunning=false, timerSeconds=0, timerRound=0, timerExIdx=0, timerExs=[], timerTotal=0;
+
+function key(w,f,i){return w+"-"+f+"-"+i;}
+
+function toggle(w,f,i){
+  let k=key(w,f,i);
+  state[k]=!state[k];
+  render();
+}
+
+function selWeek(w){
+  curWeek=w;
+  curFicha=1;
+  document.querySelectorAll(".week-tab").forEach((t,i)=>{
+    t.classList.toggle("active",["54","55","56","57"][i]===w);
+  });
+  document.getElementById("ftab1").classList.add("active");
+  document.getElementById("ftab2").classList.remove("active");
+  stopTimer();
+  render();
+}
+
+function selFicha(f){
+  curFicha=f;
+  document.getElementById("ftab1").classList.toggle("active",f===1);
+  document.getElementById("ftab2").classList.toggle("active",f===2);
+  stopTimer();
+  render();
+}
+
+function updateProgress(){
+  const fichaKey = curFicha===1?"ficha1":"ficha2";
+  const exs = WEEKS[curWeek][fichaKey];
+  let total=0,done=0;
+  exs.forEach((ex,i)=>{
+    if(ex.circuit){
+      ex.exercises.forEach((_,j)=>{total++;if(state[key(curWeek,curFicha+"-c",j)])done++;});
+    } else {
+      total++;if(state[key(curWeek,curFicha,i)])done++;
+    }
+  });
+  let pct=total?Math.round(done/total*100):0;
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plabel").textContent=done+" / "+total+" completados";
+}
+
+function updateWeekTabs(){
+  document.querySelectorAll(".week-tab").forEach((tab,i)=>{
+    const w=["54","55","56","57"][i];
+    let has=false;
+    ["ficha1","ficha2"].forEach(fk=>{
+      WEEKS[w][fk].forEach((ex,idx)=>{
+        if(ex.circuit){
+          ex.exercises.forEach((_,j)=>{if(state[key(w,fk==="ficha1"?1:2+"-c",j)])has=true;});
+        } else {
+          if(state[key(w,fk==="ficha1"?1:2,idx)])has=true;
+        }
+      });
+    });
+    tab.classList.toggle("has-done",has&&w!==curWeek);
+  });
+}
+
+// Timer
+function startTimer(exs, seconds){
+  timerExs=exs; timerTotal=seconds; timerRound=1; timerExIdx=0;
+  timerSeconds=seconds; timerRunning=false;
+  renderTimer();
+}
+
+function stopTimer(){
+  clearInterval(timerInterval);
+  timerRunning=false;
+  timerInterval=null;
+}
+
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning=false;
+  } else {
+    timerRunning=true;
+    timerInterval=setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds<=0){
+        timerExIdx++;
+        if(timerExIdx>=timerExs.length){
+          timerExIdx=0;
+          timerRound++;
+          if(timerRound>3){
+            stopTimer();
+            document.getElementById("timer-display").textContent="✓ Listo";
+            document.getElementById("timer-round").textContent="Circuito completado";
+            document.getElementById("timer-current").textContent="";
+            document.getElementById("timer-start-btn").textContent="Iniciar";
+            return;
+          }
+        }
+        timerSeconds=timerTotal;
+      }
+      renderTimerDisplay();
+    },1000);
+  }
+  document.getElementById("timer-start-btn").textContent=timerRunning?"Pausar":"Reanudar";
+}
+
+function resetTimer(){
+  stopTimer();
+  timerRound=1; timerExIdx=0; timerSeconds=timerTotal;
+  renderTimer();
+}
+
+function renderTimer(){
+  const el=document.getElementById("timer-area");
+  if(!el)return;
+  renderTimerDisplay();
+  document.getElementById("timer-start-btn").textContent="Iniciar";
+}
+
+function renderTimerDisplay(){
+  const el=document.getElementById("timer-display");
+  const rel=document.getElementById("timer-round");
+  const cel=document.getElementById("timer-current");
+  if(!el)return;
+  el.textContent=timerSeconds+"''";
+  rel.textContent="Ronda "+timerRound+" de 3";
+  cel.textContent=timerExs[timerExIdx]?.name||"";
+}
+
+function audioBtn(idx){
+  const k=key(curWeek,curFicha,idx);
+  const done=state[k]||false;
+  return `<div class="audio-item">
+    <div class="check-circle ${done?"done":""}" onclick="toggle('${curWeek}',${curFicha},${idx})"><svg class="checkmark" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 5,9.5 10.5,2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <a class="audio-link" href="https://youtu.be/JzFHis0Pd_Q" target="_blank">
+      <div class="audio-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <div><div class="audio-label">Descontracción guiada</div><div class="audio-sub">Abrir en YouTube</div></div>
+    </a>
+  </div>`;
+}
+
+function circuitBlock(ex){
+  const exsJson=JSON.stringify(ex.exercises).replace(/"/g,"&quot;");
+  return `<div class="circuit-block">
+    <div class="circuit-header">
+      <span class="circuit-title">Circuito</span>
+      <span class="circuit-meta">3 rondas · ${ex.seconds}'' por técnica</span>
+    </div>
+    <div class="circuit-exercises">
+      ${ex.exercises.map((e,i)=>`<div class="circuit-ex">
+        <div class="circuit-num">${i+1}</div>
+        <div class="circuit-ex-info">
+          <div class="circuit-ex-name">${e.name}</div>
+          ${e.note?`<div class="circuit-ex-note">${e.note}</div>`:""}
+        </div>
+      </div>`).join("")}
+    </div>
+    <div class="timer-wrap" id="timer-area">
+      <div class="timer-round" id="timer-round">Ronda 1 de 3</div>
+      <div class="timer-ex-current" id="timer-current">${ex.exercises[0]?.name||""}</div>
+      <div class="timer-display" id="timer-display">${ex.seconds}''</div>
+      <div class="timer-btns" style="margin-top:12px">
+        <button class="timer-btn timer-start" id="timer-start-btn" onclick="toggleTimer()">Iniciar</button>
+        <button class="timer-btn timer-reset" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  updateWeekTabs();
+  const fichaKey=curFicha===1?"ficha1":"ficha2";
+  const exs=WEEKS[curWeek][fichaKey];
+  let html="";
+  let lastSection="";
+  exs.forEach((ex,i)=>{
+    if(ex.audio){html+=audioBtn(i);return;}
+    if(ex.circuit){
+      // init timer for this circuit
+      setTimeout(()=>startTimer(ex.exercises, ex.seconds),50);
+      html+=circuitBlock(ex);
+      return;
+    }
+    const done=state[key(curWeek,curFicha,i)];
+    html+=`<div class="exercise-item" onclick="toggle('${curWeek}',${curFicha},${i})">
+      <div class="check-circle ${done?"done":""}"><svg class="checkmark" viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 5,9.5 10.5,2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="ex-info">
+        <div class="ex-name ${done?"done":""}">${ex.name}</div>
+        ${ex.time?`<div class="ex-time">${ex.time}</div>`:""}
+        ${ex.note?`<div class="ex-note">${ex.note}</div>`:""}
+      </div>
+    </div>`;
+  });
+  document.getElementById("content").innerHTML=html;
+  updateProgress();
+  // init timer if circuit exists
+  const circuitEx=exs.find(e=>e.circuit);
+  if(circuitEx) startTimer(circuitEx.exercises, circuitEx.seconds);
+}
+
+render();
+</script>
+</body>
+</html>
